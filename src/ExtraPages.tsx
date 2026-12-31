@@ -3,6 +3,8 @@ import {
   ArrowLeftRight,
   Camera,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   Cloud,
   CloudDrizzle,
   CloudLightning,
@@ -249,14 +251,15 @@ function CalendarCard() {
   const lunarYearName = `${canChi[selectedLunar.year % 10]} ${chi[selectedLunar.year % 12]}`
   const solarDayName = new Intl.DateTimeFormat('vi-VN', { weekday: 'long' }).format(selectedDate)
   const lunarMonthName = `Tháng ${selectedLunar.month}${selectedLunar.leap ? ' nhuận' : ''}`
+  const monthHeading = `THÁNG ${monthIndex + 1}, ${year}`
   const dayChiIndex = (Math.floor((julianDay(selectedDate.getDate(), selectedDate.getMonth() + 1, selectedDate.getFullYear()) - 8) % 12) + 12) % 12
   const monthChiIndex = (selectedLunar.month + 1) % 12
   const yearChiIndex = selectedLunar.year % 12
 
   return (
     <article className="panel extra-card calendar-card vietnam-calendar">
-      <div className="extra-card-heading"><div className="extra-icon calendar-icon"><CalendarDays size={21} /></div><div><span>NGÀY DƯƠNG & ÂM LỊCH</span><h2>Lịch Việt</h2></div></div>
-      <div className="calendar-controls"><button onClick={() => shift(-1)} aria-label="Tháng trước">‹</button><strong>{new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' }).format(month)}</strong><button onClick={() => shift(1)} aria-label="Tháng sau">›</button></div>
+      <div className="extra-card-heading"><div className="extra-icon calendar-icon"><CalendarDays size={21} /></div><div><span>NGÀY DƯƠNG & ÂM LỊCH</span><h2>LỊCH VIỆT</h2></div></div>
+      <div className="calendar-controls"><button type="button" onClick={() => shift(-1)} aria-label="Tháng trước"><ChevronLeft size={20} /></button><strong>{monthHeading}</strong><button type="button" onClick={() => shift(1)} aria-label="Tháng sau"><ChevronRight size={20} /></button></div>
       <div className="calendar-grid">{['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((day) => <span className="calendar-weekday" key={day}>{day}</span>)}
         {cells.map((date, index) => {
           const lunar = date ? lunarDate(date) : null
@@ -268,6 +271,8 @@ function CalendarCard() {
               type="button"
               className={`calendar-day${outOfMonth ? ' out-month' : ''}${isToday ? ' today' : ''}${isSelected ? ' selected' : ''}${date.getDay() === 0 ? ' sunday' : ''}`}
               key={`${date.toISOString()}-${index}`}
+              aria-label={`${date.getDate()} tháng ${date.getMonth() + 1} năm ${date.getFullYear()}, ngày âm ${lunar?.day} tháng ${lunar?.month}`}
+              aria-pressed={isSelected}
               onClick={() => {
                 setSelectedDate(date)
                 if (outOfMonth) setMonth(new Date(date.getFullYear(), date.getMonth(), 1))
