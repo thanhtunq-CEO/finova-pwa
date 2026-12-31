@@ -320,6 +320,7 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
   const [today] = useState(() => new Date())
   const [now, setNow] = useState(() => new Date())
   const [page, setPage] = useState<Page>('overview')
+  const [budgetSection, setBudgetSection] = useState<'fixed' | 'saving' | null>(null)
   const [mobileMenu, setMobileMenu] = useState(false)
   const [modal, setModal] = useState<Modal>(null)
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null)
@@ -698,9 +699,18 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
           <p>{pageGuides[page]}</p>
         </details>
 
-        {page === 'overview' && <Overview data={data} onAdd={openNewTransaction} onPage={setPage} onEdit={openEditTransaction} />}
+        {page === 'overview' && <Overview
+          data={data}
+          onAdd={openNewTransaction}
+          onPage={setPage}
+          onBudgetSection={(section) => {
+            setBudgetSection(section)
+            setPage('budgets')
+          }}
+          onEdit={openEditTransaction}
+        />}
         {page === 'transactions' && <TransactionsPage data={data} receiptUrls={receiptUrls} onAdd={openNewTransaction} onEdit={openEditTransaction} onDelete={deleteTransaction} onExportCSV={(transactions) => exportCSV({ ...data, transactions })} />}
-        {page === 'budgets' && <BudgetsPage data={data} onSave={(categoryId, amount) => {
+        {page === 'budgets' && <BudgetsPage initialSection={budgetSection} onClearSection={() => setBudgetSection(null)} data={data} onSave={(categoryId, amount) => {
           updateData((current) => {
             const budgets = current.budgets.filter((item) => item.categoryId !== categoryId)
             if (amount > 0) budgets.push({ categoryId, amount })
@@ -782,7 +792,13 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
   )
 }
 
-function Overview({ data, onAdd, onPage, onEdit }: { data: AppData; onAdd: () => void; onPage: (page: Page) => void; onEdit: (transaction: Transaction) => void }) {
+function Overview({ data, onAdd, onPage, onBudgetSection, onEdit }: {
+  data: AppData
+  onAdd: () => void
+  onPage: (page: Page) => void
+  onBudgetSection: (section: 'fixed' | 'saving') => void
+  onEdit: (transaction: Transaction) => void
+}) {
   const [today] = useState(() => new Date())
   const [selectedYear, setSelectedYear] = useState(String(today.getFullYear()))
   const [selectedMonth, setSelectedMonth] = useState(String(today.getMonth() + 1))
@@ -853,11 +869,11 @@ function Overview({ data, onAdd, onPage, onEdit }: { data: AppData; onAdd: () =>
           <div className="planner-icon"><WalletCards size={20} /></div>
           <div><span>Nợ phải trả</span><strong>{formatMoney(data.debts.filter((item) => item.type === 'payable' && item.status === 'unpaid').reduce((sum, item) => sum + item.amount, 0))}</strong><small>{data.debts.filter((item) => item.type === 'payable' && item.status === 'unpaid').length} khoản chưa trả</small></div>
         </button>
-        <button type="button" className="planner-card fixed-expense overview-link" onClick={() => onPage('budgets')}>
+        <button type="button" className="planner-card fixed-expense overview-link" onClick={() => onBudgetSection('fixed')}>
           <div className="planner-icon"><CalendarRange size={20} /></div>
           <div><span>Chi cố định / tháng</span><strong>{formatMoney(data.fixedExpenses.reduce((sum, item) => sum + item.amount, 0))}</strong><small>{data.fixedExpenses.length} khoản đã nhập</small></div>
         </button>
-        <button type="button" className="planner-card saving overview-link" onClick={() => onPage('budgets')}>
+        <button type="button" className="planner-card saving overview-link" onClick={() => onBudgetSection('saving')}>
           <div className="planner-icon"><PiggyBank size={20} /></div>
           <div><span>Tiền tiết kiệm</span><strong>{formatMoney(data.savings.reduce((sum, item) => sum + item.amount, 0))}</strong><small>{data.savings.length} khoản đã tiết kiệm</small></div>
         </button>
@@ -986,6 +1002,8 @@ function TransactionsPage({ data, receiptUrls, onAdd, onEdit, onDelete, onExport
 
 function BudgetsPage({
   data,
+  initialSection,
+  onClearSection,
   onSave,
   onFixedSave,
   onFixedDelete,
@@ -993,6 +1011,8 @@ function BudgetsPage({
   onSavingDelete,
 }: {
   data: AppData
+  initialSection: 'fixed' | 'saving' | null
+  onClearSection: () => void
   onSave: (categoryId: string, amount: number) => void
   onFixedSave: (fixed: FixedExpense) => void
   onFixedDelete: (id: string) => void
@@ -1011,6 +1031,20 @@ function BudgetsPage({
   const [savingDate, setSavingDate] = useState(() => toISODate(new Date()))
   const [savingNote, setSavingNote] = useState('')
   const [editingSavingId, setEditingSavingId] = useState('')
+  const fixedRef = useRef<HTMLElement>(null)
+  const savingRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (!initialSection) return
+    const frame = window.requestAnimationFrame(() => {
+      const target = initialSection === 'fixed' ? fixedRef.current : savingRef.current
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      target?.classList.add('planner-highlight')
+      window.setTimeout(() => target?.classList.remove('planner-highlight'), 1400)
+      onClearSection()
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [initialSection, onClearSection])
 
   return (
     <div className="content">
@@ -1035,7 +1069,7 @@ function BudgetsPage({
       </section>
 
       <section className="planner-section-grid">
-        <article className="panel planner-panel">
+        <article ref={fixedRef} className="panel planner-panel" id="fixed-expenses">
           <div className="panel-head"><div><span>Chi định kỳ hàng tháng</span><strong>Chi tiêu cố định</strong></div><span className="planner-total">{formatMoney(data.fixedExpenses.reduce((sum, item) => sum + item.amount, 0))}</span></div>
           <form className="planner-form" onSubmit={(event) => {
             event.preventDefault()
@@ -1058,7 +1092,7 @@ function BudgetsPage({
             <input type="number" min="1" value={fixedAmount} onChange={(event) => setFixedAmount(event.target.value)} placeholder="Số tiền" required />
             <input type="number" min="1" max="31" value={fixedDueDay} onChange={(event) => setFixedDueDay(event.target.value)} aria-label="Ngày thanh toán" />
             <input value={fixedNote} onChange={(event) => setFixedNote(event.target.value)} placeholder="Ghi chú (tùy chọn)" />
-            <button type="submit">{editingFixedId ? <Pencil size={16} /> : <Plus size={16} />}{editingFixedId ? 'Cập nhật' : 'Thêm'}</button>
+            <button type="submit">{editingFixedId ? <Pencil size={16} /> : <Plus size={16} />}{editingFixedId ? 'Cập nhật' : 'Lưu chi tiêu'}</button>
           </form>
           <div className="planner-list">
             {data.fixedExpenses.map((item) => (
@@ -1082,7 +1116,7 @@ function BudgetsPage({
           </div>
         </article>
 
-        <article className="panel planner-panel">
+        <article ref={savingRef} className="panel planner-panel" id="savings">
           <div className="panel-head"><div><span>Quỹ tích lũy cá nhân</span><strong>Tiền tiết kiệm</strong></div><span className="planner-total">{formatMoney(data.savings.reduce((sum, item) => sum + item.amount, 0))}</span></div>
           <form className="planner-form saving-form" onSubmit={(event) => {
             event.preventDefault()
@@ -1104,7 +1138,7 @@ function BudgetsPage({
             <input type="number" min="1" value={savingAmount} onChange={(event) => setSavingAmount(event.target.value)} placeholder="Số tiền" required />
             <input type="date" value={savingDate} onChange={(event) => setSavingDate(event.target.value)} aria-label="Ngày tiết kiệm" />
             <input value={savingNote} onChange={(event) => setSavingNote(event.target.value)} placeholder="Ghi chú (tùy chọn)" />
-            <button type="submit">{editingSavingId ? <Pencil size={16} /> : <Plus size={16} />}{editingSavingId ? 'Cập nhật' : 'Thêm'}</button>
+            <button type="submit">{editingSavingId ? <Pencil size={16} /> : <Plus size={16} />}{editingSavingId ? 'Cập nhật' : 'Lưu tiết kiệm'}</button>
           </form>
           <div className="planner-list">
             {data.savings.map((item) => (
