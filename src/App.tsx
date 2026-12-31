@@ -173,7 +173,7 @@ function PasswordUpdateScreen({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="auth-page"><section className="auth-card">
-      <div className="auth-brand"><div className="brand-mark"><Home size={21} /></div><div><strong>Finova</strong><span>Đặt lại mật khẩu</span></div></div>
+      <div className="auth-brand"><div className="brand-mark"><Home size={21} /></div><div><strong>ThanhtunqCEO</strong><span>Đặt lại mật khẩu</span></div></div>
       <h1>Mật khẩu mới</h1>
       <p className="auth-description">Chọn mật khẩu riêng, dài ít nhất 12 ký tự.</p>
       {success ? <><div className="auth-notice">Mật khẩu đã được cập nhật.</div><button className="primary-button auth-submit" onClick={onDone}>Tiếp tục</button></> : (
@@ -264,7 +264,7 @@ function AuthScreen({ onDemo }: { onDemo: () => void }) {
   return (
     <div className="auth-page">
       <section className="auth-card">
-        <div className="auth-brand"><div className="brand-mark"><Home size={21} /></div><div><strong>Finova</strong><span>Quản lý tài chính</span></div></div>
+        <div className="auth-brand"><div className="brand-mark"><Home size={21} /></div><div><strong>ThanhtunqCEO</strong><span>Quản lý tài chính</span></div></div>
         <p className="auth-eyebrow">KHÔNG GIAN TÀI CHÍNH CỦA BẠN</p>
         <h1>{title}</h1>
         <p className="auth-description">{mode === 'signup' ? 'Mỗi tài khoản có không gian dữ liệu riêng, đồng bộ an toàn giữa các thiết bị.' : mode === 'reset' ? 'Nhập email đã đăng ký để nhận liên kết khôi phục.' : 'Đăng nhập để truy cập dữ liệu tài chính riêng của bạn.'}</p>
@@ -645,7 +645,7 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
       <aside className={mobileMenu ? 'sidebar open' : 'sidebar'}>
         <div className="brand">
           <div className="brand-mark"><Home size={21} /></div>
-          <div><strong>Finova</strong><span>Quản lý tài chính</span></div>
+          <div><strong>ThanhtunqCEO</strong><span>Quản lý tài chính</span></div>
           <button className="mobile-close" onClick={() => setMobileMenu(false)}><X size={20} /></button>
         </div>
         <nav>

@@ -416,7 +416,7 @@ function ReminderCard() {
         return
       }
       if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('Finova nhắc bạn', { body: 'Đã đến giờ xem lại kế hoạch hôm nay.' })
+        new Notification('ThanhtunqCEO nhắc bạn', { body: 'Đã đến giờ xem lại kế hoạch hôm nay.' })
       }
       void playChime().catch((playError: unknown) => setError(playError instanceof Error ? playError.message : 'Không phát được âm báo.'))
     }
