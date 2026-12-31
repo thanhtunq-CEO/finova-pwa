@@ -11,6 +11,8 @@ import {
   CloudRain,
   CloudSnow,
   CloudSun,
+  Cake,
+  Gift,
   MapPin,
   Moon,
   Music2,
@@ -21,6 +23,7 @@ import {
   X,
 } from 'lucide-react'
 import type { WeatherController } from './useWeather'
+import type { FamilyBirthday } from './types'
 
 function weatherLabel(code: number) {
   if (code === 0) return 'Trời quang'
@@ -72,7 +75,7 @@ function WeatherCard({ controller }: { controller: WeatherController }) {
   )
 }
 
-const currencies = ['VND', 'USD', 'EUR', 'JPY', 'KRW', 'SGD', 'THB', 'GBP', 'AUD', 'CAD']
+const currencies = ['VND', 'USD', 'EUR', 'JPY', 'CNY', 'KRW', 'SGD', 'THB', 'GBP', 'AUD', 'CAD']
 
 function CurrencyCard() {
   const [amount, setAmount] = useState('100000')
@@ -402,7 +405,13 @@ function QrCard() {
   )
 }
 
-async function playChime() {
+async function playChime(customRingtone?: string) {
+  if (customRingtone) {
+    const audio = new Audio(customRingtone)
+    audio.volume = 1
+    await audio.play()
+    return
+  }
   const AudioContextType = window.AudioContext
   if (!AudioContextType) throw new Error('Thiết bị không hỗ trợ âm thanh thông báo.')
   const context = new AudioContextType()
@@ -421,11 +430,182 @@ async function playChime() {
   await context.close()
 }
 
+function daysUntilBirthday(birthDate: string, today = new Date()) {
+  const [, month, day] = birthDate.split('-').map(Number)
+  if (!month || !day) return 999
+  const current = new Date(today.getFullYear(), month - 1, day)
+  const now = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  if (current < now) current.setFullYear(today.getFullYear() + 1)
+  return Math.round((current.getTime() - now.getTime()) / 86400000)
+}
+
+function BirthdayCard({
+  birthdays,
+  onSave,
+  onDelete,
+}: {
+  birthdays: FamilyBirthday[]
+  onSave: (birthday: FamilyBirthday) => void
+  onDelete: (id: string) => void
+}) {
+  const [name, setName] = useState('')
+  const [relationship, setRelationship] = useState('')
+  const [birthDate, setBirthDate] = useState('')
+  const [remindDays, setRemindDays] = useState('7')
+  const [note, setNote] = useState('')
+  const [editingId, setEditingId] = useState('')
+  const [birthdayAlertEnabled, setBirthdayAlertEnabled] = useState(false)
+  const [birthdayMessage, setBirthdayMessage] = useState('')
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (!name.trim() || !birthDate) return
+    onSave({
+      id: editingId || `birthday-${Date.now()}`,
+      name: name.trim(),
+      relationship: relationship.trim(),
+      birthDate,
+      remindDays: Math.max(0, Math.min(365, Number(remindDays) || 0)),
+      note: note.trim(),
+    })
+    setName('')
+    setRelationship('')
+    setBirthDate('')
+    setRemindDays('7')
+    setNote('')
+    setEditingId('')
+  }
+
+  const sorted = [...birthdays].sort((a, b) => daysUntilBirthday(a.birthDate) - daysUntilBirthday(b.birthDate))
+
+  useEffect(() => {
+    if (!birthdayAlertEnabled) return
+    const check = () => {
+      const upcoming = sorted.filter((birthday) => {
+        const remaining = daysUntilBirthday(birthday.birthDate)
+        return remaining >= 0 && remaining <= birthday.remindDays
+      })
+      if (!upcoming.length) return
+      const key = `finova-birthday-${new Date().toDateString()}-${upcoming.map((item) => item.id).join(',')}`
+      try {
+        if (sessionStorage.getItem('finova-birthday-last') === key) return
+        sessionStorage.setItem('finova-birthday-last', key)
+      } catch {
+        return
+      }
+      const text = upcoming.map((item) => {
+        const remaining = daysUntilBirthday(item.birthDate)
+        return `${item.name}: ${remaining === 0 ? 'sinh nhật hôm nay' : `còn ${remaining} ngày`}`
+      }).join('\n')
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Nhắc sinh nhật gia đình', { body: text })
+      }
+      let ringtone = ''
+      try { ringtone = localStorage.getItem('finova-ringtone') || '' } catch { ringtone = '' }
+      void playChime(ringtone).catch(() => undefined)
+    }
+    check()
+    const timer = window.setInterval(check, 60 * 60 * 1000)
+    return () => window.clearInterval(timer)
+  }, [birthdayAlertEnabled, sorted])
+
+  const enableBirthdayAlerts = async () => {
+    if (!('Notification' in window)) {
+      setBirthdayMessage('Trình duyệt này không hỗ trợ thông báo.')
+      return
+    }
+    const permission = await Notification.requestPermission()
+    if (permission !== 'granted') {
+      setBirthdayMessage('Hãy cấp quyền thông báo trong trình duyệt để nhận nhắc sinh nhật.')
+      return
+    }
+    setBirthdayAlertEnabled(true)
+    setBirthdayMessage('Đã bật nhắc sinh nhật khi ứng dụng đang mở.')
+  }
+
+  return (
+    <article className="panel extra-card birthday-card">
+      <div className="extra-card-heading"><div className="extra-icon birthday-icon"><Cake size={21} /></div><div><span>NHẮC NGÀY QUAN TRỌNG</span><h2>Sinh nhật gia đình</h2></div></div>
+      <div className="birthday-alert-actions">
+        <button type="button" className={birthdayAlertEnabled ? 'secondary-button' : 'primary-button'} onClick={() => birthdayAlertEnabled ? setBirthdayAlertEnabled(false) : void enableBirthdayAlerts()}>{birthdayAlertEnabled ? 'Tắt thông báo sinh nhật' : 'Cấp quyền & bật nhắc sinh nhật'}</button>
+        {birthdayMessage && <small>{birthdayMessage}</small>}
+      </div>
+      <form className="birthday-form" onSubmit={submit}>
+        <label>Tên người<input value={name} onChange={(event) => setName(event.target.value)} placeholder="Ví dụ: Mẹ, Bố, anh Nam" required /></label>
+        <label>Mối quan hệ<input value={relationship} onChange={(event) => setRelationship(event.target.value)} placeholder="Bố, mẹ, con, anh..." /></label>
+        <label>Ngày sinh<input type="date" value={birthDate} onChange={(event) => setBirthDate(event.target.value)} required /></label>
+        <label>Nhắc trước (ngày)<input type="number" min="0" max="365" value={remindDays} onChange={(event) => setRemindDays(event.target.value)} /></label>
+        <label>Ghi chú<input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Quà, món ăn, địa điểm..." /></label>
+        <button className="primary-button" type="submit">{editingId ? 'Cập nhật sinh nhật' : 'Lưu sinh nhật'}</button>
+      </form>
+      <div className="birthday-list">
+        {sorted.map((birthday) => {
+          const remaining = daysUntilBirthday(birthday.birthDate)
+          const [year, month, day] = birthday.birthDate.split('-')
+          const status = remaining === 0 ? 'Sinh nhật hôm nay'
+            : remaining <= birthday.remindDays ? `Còn ${remaining} ngày`
+              : `Ngày sinh: ${day}/${month}/${year}`
+          return (
+            <div className="birthday-row" key={birthday.id}>
+              <div className="birthday-icon"><Gift size={16} /></div>
+              <div><strong>{birthday.name}</strong><span>{birthday.relationship || 'Gia đình'} · {status}</span>{birthday.note && <small>{birthday.note}</small>}</div>
+              <div className="row-actions">
+                <button type="button" onClick={() => {
+                  setEditingId(birthday.id)
+                  setName(birthday.name)
+                  setRelationship(birthday.relationship)
+                  setBirthDate(birthday.birthDate)
+                  setRemindDays(String(birthday.remindDays))
+                  setNote(birthday.note)
+                }} aria-label={`Sửa sinh nhật ${birthday.name}`}>Sửa</button>
+                <button type="button" onClick={() => onDelete(birthday.id)} aria-label={`Xóa sinh nhật ${birthday.name}`}>Xóa</button>
+              </div>
+            </div>
+          )
+        })}
+        {!birthdays.length && <div className="small-empty">Chưa có sinh nhật gia đình</div>}
+      </div>
+    </article>
+  )
+}
+
 function ReminderCard() {
   const [time, setTime] = useState('08:00')
   const [enabled, setEnabled] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [ringtoneName, setRingtoneName] = useState(() => {
+    try { return localStorage.getItem('finova-ringtone-name') || '' } catch { return '' }
+  })
+  const [ringtoneData, setRingtoneData] = useState(() => {
+    try { return localStorage.getItem('finova-ringtone') || '' } catch { return '' }
+  })
+
+  const chooseRingtone = (file: File) => {
+    setError('')
+    if (!file.type.startsWith('audio/')) {
+      setError('Hãy chọn file âm thanh MP3, WAV, M4A hoặc OGG.')
+      return
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Nhạc chuông cần nhỏ hơn 2 MB để lưu trên thiết bị.')
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => {
+      const data = String(reader.result)
+      try {
+        localStorage.setItem('finova-ringtone', data)
+        localStorage.setItem('finova-ringtone-name', file.name)
+        setRingtoneData(data)
+        setRingtoneName(file.name)
+        setMessage('Đã lưu nhạc chuông trên thiết bị.')
+      } catch {
+        setError('Trình duyệt không đủ dung lượng để lưu file âm thanh này.')
+      }
+    }
+    reader.readAsDataURL(file)
+  }
 
   const enable = async () => {
     setError('')
@@ -459,30 +639,44 @@ function ReminderCard() {
       if ('Notification' in window && Notification.permission === 'granted') {
         new Notification('ThanhtunqCEO nhắc bạn', { body: 'Đã đến giờ xem lại kế hoạch hôm nay.' })
       }
-      void playChime().catch((playError: unknown) => setError(playError instanceof Error ? playError.message : 'Không phát được âm báo.'))
+      void playChime(ringtoneData).catch((playError: unknown) => setError(playError instanceof Error ? playError.message : 'Không phát được âm báo.'))
     }
     const timer = window.setInterval(check, 15000)
     return () => window.clearInterval(timer)
-  }, [enabled, time])
+  }, [enabled, time, ringtoneData])
 
   const test = () => {
     setError('')
-    void playChime().then(() => setMessage('Âm báo đã phát.')).catch((playError: unknown) => setError(playError instanceof Error ? playError.message : 'Không phát được âm báo.'))
+    void playChime(ringtoneData).then(() => setMessage(ringtoneName ? `Đã phát: ${ringtoneName}` : 'Âm báo mặc định đã phát.')).catch((playError: unknown) => setError(playError instanceof Error ? playError.message : 'Không phát được âm báo.'))
   }
 
   return (
     <article className="panel extra-card reminder-card">
       <div className="extra-card-heading"><div className="extra-icon reminder-icon"><Music2 size={21} /></div><div><span>NHẮC NHỞ CÁ NHÂN</span><h2>Âm báo & thông báo</h2></div></div>
       <label className="reminder-time">Giờ nhắc mỗi ngày<input type="time" value={time} onChange={(event) => setTime(event.target.value)} /></label>
+      <label className="ringtone-picker">Nhạc chuông trong thiết bị
+        <input type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" onChange={(event) => { const file = event.target.files?.[0]; if (file) chooseRingtone(file); event.target.value = '' }} />
+      </label>
+      {ringtoneName && <small className="ringtone-name">Đang dùng: {ringtoneName}</small>}
       <div className="reminder-actions"><button className={enabled ? 'secondary-button' : 'primary-button'} onClick={() => enabled ? setEnabled(false) : void enable()}>{enabled ? 'Tắt nhắc nhở' : 'Bật nhắc nhở'}</button><button className="secondary-button" onClick={test}><Volume2 size={16} />Thử âm báo</button></div>
       {message && <p className="extra-success">{message}</p>}
       {error && <p className="extra-error" role="alert">{error}</p>}
-      <small>Nhắc giờ chỉ chạy khi trang Tiện ích còn mở; âm thanh và thông báo phụ thuộc quyền của trình duyệt.</small>
+      <small>Nhắc giờ và chuông chỉ hoạt động khi ứng dụng đang mở. Trình duyệt không cho PWA ghi file thành chuông hệ thống; bạn có thể chọn file âm thanh đã tải trong thiết bị.</small>
     </article>
   )
 }
 
-export function UtilitiesPage({ weather }: { weather: WeatherController }) {
+export function UtilitiesPage({
+  weather,
+  birthdays,
+  onBirthdaySave,
+  onBirthdayDelete,
+}: {
+  weather: WeatherController
+  birthdays: FamilyBirthday[]
+  onBirthdaySave: (birthday: FamilyBirthday) => void
+  onBirthdayDelete: (id: string) => void
+}) {
   return (
     <div className="content extra-page">
       <div className="page-heading"><div><p>CÔNG CỤ HẰNG NGÀY</p><h1>Tiện ích</h1><span className="page-subtitle">Lịch, tỷ giá, thời tiết, QR và nhắc nhở ở cùng một nơi.</span></div></div>
@@ -492,6 +686,7 @@ export function UtilitiesPage({ weather }: { weather: WeatherController }) {
         <CurrencyCard />
         <QrCard />
         <ReminderCard />
+        <BirthdayCard birthdays={birthdays} onSave={onBirthdaySave} onDelete={onBirthdayDelete} />
       </div>
     </div>
   )
