@@ -59,6 +59,15 @@ export interface Saving {
   note: string
 }
 
+export interface FamilyBirthday {
+  id: string
+  name: string
+  relationship: string
+  birthDate: string
+  remindDays: number
+  note: string
+}
+
 export interface AppData {
   version: 1
   categories: Category[]
@@ -67,6 +76,7 @@ export interface AppData {
   debts: Debt[]
   fixedExpenses: FixedExpense[]
   savings: Saving[]
+  birthdays: FamilyBirthday[]
   settings: {
     theme: 'light' | 'dark'
     defaultTaxRate?: number
