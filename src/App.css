@@ -417,6 +417,23 @@ tbody tr:hover { background: var(--canvas); }
 .calendar-note { display: flex; align-items: center; gap: 6px; margin: 13px 0 0; color: var(--muted); font-size: 12px; }
 .currency-form { display: grid; gap: 12px; margin-top: 17px; }
 .currency-form label,.reminder-time,.poem-form label { display: grid; gap: 6px; color: var(--ink); font-size: 13px; font-weight: 700; }
+.ringtone-picker { display: grid; gap: 6px; margin-top: 12px; color: var(--ink); font-size: 13px; font-weight: 700; }
+.ringtone-picker input { width: 100%; min-height: 44px; padding: 7px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); }
+.ringtone-name { display: block; margin-top: 7px; color: var(--muted); }
+.birthday-card { grid-column: 1 / -1; }
+.birthday-alert-actions { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.birthday-alert-actions small { color: var(--muted); }
+.birthday-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 16px; }
+.birthday-form label { display: grid; gap: 6px; color: var(--ink); font-size: 13px; font-weight: 700; }
+.birthday-form input { width: 100%; height: 44px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); font-size: 14px; }
+.birthday-form .primary-button { width: max-content; min-height: 44px; }
+.birthday-list { margin-top: 14px; border-top: 1px solid var(--line); }
+.birthday-row { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 10px; min-height: 68px; border-bottom: 1px solid var(--line); }
+.birthday-icon { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; background: #fff1f4; color: #b52e58; }
+.birthday-row strong { display: block; font-size: 13px; }
+.birthday-row span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+.birthday-row small { display: block; margin-top: 3px; color: var(--muted); }
+.birthday-row .row-actions button { width: auto; padding: 0 8px; }
 .currency-form input,.currency-form select,.reminder-time input,.poem-form input { width: 100%; height: 44px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); font-size: 15px; }
 .currency-pair { display: grid; grid-template-columns: 1fr 42px 1fr; align-items: end; gap: 8px; }
 .swap-button { height: 42px; margin-bottom: 1px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--primary); }
@@ -560,6 +577,11 @@ tbody tr:hover { background: var(--canvas); }
   .lunar-info-block small { font-size: 10px; }
   .lucky-toggle { top: 8px; right: 8px; min-height: 32px; padding: 0 7px; font-size: 10px; }
   .extra-card > small { font-size: 13px; }
+  .birthday-card { grid-column: auto; }
+  .birthday-alert-actions { align-items: flex-start; flex-direction: column; }
+  .birthday-form { grid-template-columns: 1fr; }
+  .birthday-row { grid-template-columns: 38px 1fr; }
+  .birthday-row .row-actions { grid-column: 2; justify-content: flex-start; }
   .calendar-day { min-height: 46px; }
   .calendar-day strong { font-size: 15px; }
   .calendar-day small { font-size: 11px; }
