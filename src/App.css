@@ -85,6 +85,17 @@ main { flex: 1; min-width: 0; }
 .dashboard-period select { max-width: 118px; height: 34px; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 11px; font-weight: 700; }
 .charts-grid { display: grid; grid-template-columns: minmax(340px,.78fr) minmax(420px,1.22fr); gap: 14px; margin-top: 14px; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.overview-birthdays { margin-top: 14px; padding: 18px; }
+.overview-birthday-list { margin-top: 10px; }
+.overview-birthday-row { width: 100%; min-height: 58px; display: grid; grid-template-columns: 36px minmax(0,1fr) auto 16px; align-items: center; gap: 10px; padding: 7px 0; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
+.overview-birthday-row:hover .overview-birthday-name strong { color: var(--primary); }
+.overview-birthday-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; background: #fff1f4; color: #b52e58; }
+.overview-birthday-name strong,.overview-birthday-name small { display: block; }
+.overview-birthday-name strong { font-size: 12px; }
+.overview-birthday-name small { margin-top: 3px; color: var(--muted); font-size: 10px; }
+.overview-birthday-count { color: var(--primary); font-size: 11px; white-space: nowrap; }
+.overview-birthday-empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.overview-birthday-empty button { min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--primary); font: inherit; cursor: pointer; }
 .expense-chart, .bar-chart-card { height: 330px; padding: 18px; }
 .panel-head { display: flex; align-items: flex-start; justify-content: space-between; }
 .panel-head div:first-child span { display: block; color: var(--muted); font-size: 10px; margin-bottom: 3px; }
@@ -420,7 +431,7 @@ tbody tr:hover { background: var(--canvas); }
 .ringtone-picker { display: grid; gap: 6px; margin-top: 12px; color: var(--ink); font-size: 13px; font-weight: 700; }
 .ringtone-picker input { width: 100%; min-height: 44px; padding: 7px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); }
 .ringtone-name { display: block; margin-top: 7px; color: var(--muted); }
-.birthday-card { grid-column: 1 / -1; }
+.birthday-card { grid-column: 1 / -1; scroll-margin-top: 24px; }
 .birthday-alert-actions { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 .birthday-alert-actions small { color: var(--muted); }
 .birthday-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 16px; }
@@ -577,6 +588,11 @@ tbody tr:hover { background: var(--canvas); }
   .lunar-info-block small { font-size: 10px; }
   .lucky-toggle { top: 8px; right: 8px; min-height: 32px; padding: 0 7px; font-size: 10px; }
   .extra-card > small { font-size: 13px; }
+  .overview-birthdays { padding: 15px; }
+  .overview-birthday-row { grid-template-columns: 34px minmax(0,1fr) auto; gap: 8px; }
+  .overview-birthday-row > svg:last-child { display: none; }
+  .overview-birthday-count { font-size: 10px; }
+  .overview-birthday-empty { align-items: flex-start; flex-direction: column; }
   .birthday-card { grid-column: auto; }
   .birthday-alert-actions { align-items: flex-start; flex-direction: column; }
   .birthday-form { grid-template-columns: 1fr; }
