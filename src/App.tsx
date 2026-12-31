@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -52,7 +52,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import type { AppData, Category, Debt, FixedExpense, Saving, Transaction, TransactionType } from './types'
+import type { AppData, Category, Debt, FamilyBirthday, FixedExpense, Saving, Transaction, TransactionType } from './types'
 import { createDemoData } from './data'
 import { loadAccountData, saveAccountData } from './lib/cloudStore'
 import { getReceiptUrl, removeReceipt, uploadReceipt, validateImage } from './lib/receiptStore'
@@ -321,6 +321,7 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
   const [now, setNow] = useState(() => new Date())
   const [page, setPage] = useState<Page>('overview')
   const [budgetSection, setBudgetSection] = useState<'fixed' | 'saving' | null>(null)
+  const [focusBirthdays, setFocusBirthdays] = useState(false)
   const [mobileMenu, setMobileMenu] = useState(false)
   const [modal, setModal] = useState<Modal>(null)
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null)
@@ -341,6 +342,11 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
     }
   })
   const weather = useWeather()
+  const openBirthdayDetails = useCallback(() => {
+    setFocusBirthdays(true)
+    setPage('utilities')
+  }, [])
+  const clearBirthdayFocus = useCallback(() => setFocusBirthdays(false), [])
 
   const updateData = (updater: (current: AppData) => AppData) => {
     if (!demo) setSyncStatus('saving')
@@ -708,6 +714,8 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
             setBudgetSection(section)
             setPage('budgets')
           }}
+          birthdays={data.birthdays || []}
+          onBirthdayDetails={openBirthdayDetails}
           onEdit={openEditTransaction}
         />}
         {page === 'transactions' && <TransactionsPage data={data} receiptUrls={receiptUrls} onAdd={openNewTransaction} onEdit={openEditTransaction} onDelete={deleteTransaction} onExportCSV={(transactions) => exportCSV({ ...data, transactions })} />}
@@ -745,6 +753,8 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
         {page === 'utilities' && <UtilitiesPage
           weather={weather}
           birthdays={data.birthdays || []}
+          focusBirthdays={focusBirthdays}
+          onBirthdayFocusHandled={clearBirthdayFocus}
           onBirthdaySave={(birthday) => updateData((current) => ({
             ...current,
             birthdays: (current.birthdays || []).some((item) => item.id === birthday.id)
@@ -806,11 +816,21 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
   )
 }
 
-function Overview({ data, onAdd, onPage, onBudgetSection, onEdit }: {
+function birthdayDaysRemaining(birthday: FamilyBirthday, today: Date) {
+  const [, month, day] = birthday.birthDate.split('-').map(Number)
+  const now = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  let nextDate = new Date(now.getFullYear(), month - 1, day)
+  if (nextDate < now) nextDate = new Date(now.getFullYear() + 1, month - 1, day)
+  return Math.round((nextDate.getTime() - now.getTime()) / 86400000)
+}
+
+function Overview({ data, onAdd, onPage, onBudgetSection, birthdays, onBirthdayDetails, onEdit }: {
   data: AppData
   onAdd: () => void
   onPage: (page: Page) => void
   onBudgetSection: (section: 'fixed' | 'saving') => void
+  birthdays: FamilyBirthday[]
+  onBirthdayDetails: () => void
   onEdit: (transaction: Transaction) => void
 }) {
   const [today] = useState(() => new Date())
@@ -857,6 +877,12 @@ function Overview({ data, onAdd, onPage, onBudgetSection, onEdit }: {
       ...value,
     }))
   }, [scopedTransactions, selectedMonth, selectedYear])
+  const upcomingBirthdays = useMemo(
+    () => [...birthdays]
+      .sort((a, b) => birthdayDaysRemaining(a, today) - birthdayDaysRemaining(b, today))
+      .slice(0, 5),
+    [birthdays, today],
+  )
 
   return (
     <div className="content">
@@ -891,6 +917,34 @@ function Overview({ data, onAdd, onPage, onBudgetSection, onEdit }: {
           <div className="planner-icon"><PiggyBank size={20} /></div>
           <div><span>Tiền tiết kiệm</span><strong>{formatMoney(data.savings.reduce((sum, item) => sum + item.amount, 0))}</strong><small>{data.savings.length} khoản đã tiết kiệm</small></div>
         </button>
+      </section>
+
+      <section className="panel overview-birthdays">
+        <div className="panel-head">
+          <div><span>NHẮC NGÀY QUAN TRỌNG</span><strong>Sinh nhật gia đình</strong></div>
+          <button type="button" onClick={onBirthdayDetails}>Quản lý sinh nhật <ArrowUpRight size={15} /></button>
+        </div>
+        {upcomingBirthdays.length ? (
+          <div className="overview-birthday-list">
+            {upcomingBirthdays.map((birthday) => {
+              const days = birthdayDaysRemaining(birthday, today)
+              const [, month, day] = birthday.birthDate.split('-').map(Number)
+              return (
+                <button type="button" className="overview-birthday-row" key={birthday.id} onClick={onBirthdayDetails}>
+                  <span className="overview-birthday-icon"><CalendarRange size={18} /></span>
+                  <span className="overview-birthday-name"><strong>{birthday.name}</strong><small>{birthday.relationship || 'Gia đình'} · {String(day).padStart(2, '0')}/{String(month).padStart(2, '0')}</small></span>
+                  <strong className="overview-birthday-count">{days === 0 ? 'Hôm nay' : `Còn ${days} ngày`}</strong>
+                  <ArrowUpRight size={16} />
+                </button>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="overview-birthday-empty">
+            <span>Chưa có sinh nhật được lưu.</span>
+            <button type="button" onClick={onBirthdayDetails}>Thêm sinh nhật</button>
+          </div>
+        )}
       </section>
 
       <section className="charts-grid">
