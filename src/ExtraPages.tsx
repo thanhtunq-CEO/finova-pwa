@@ -524,7 +524,7 @@ function BirthdayCard({
   }
 
   return (
-    <article className="panel extra-card birthday-card">
+    <article className="panel extra-card birthday-card" id="family-birthdays">
       <div className="extra-card-heading"><div className="extra-icon birthday-icon"><Cake size={21} /></div><div><span>NHẮC NGÀY QUAN TRỌNG</span><h2>Sinh nhật gia đình</h2></div></div>
       <div className="birthday-alert-actions">
         <button type="button" className={birthdayAlertEnabled ? 'secondary-button' : 'primary-button'} onClick={() => birthdayAlertEnabled ? setBirthdayAlertEnabled(false) : void enableBirthdayAlerts()}>{birthdayAlertEnabled ? 'Tắt thông báo sinh nhật' : 'Cấp quyền & bật nhắc sinh nhật'}</button>
@@ -671,12 +671,25 @@ export function UtilitiesPage({
   birthdays,
   onBirthdaySave,
   onBirthdayDelete,
+  focusBirthdays,
+  onBirthdayFocusHandled,
 }: {
   weather: WeatherController
   birthdays: FamilyBirthday[]
   onBirthdaySave: (birthday: FamilyBirthday) => void
   onBirthdayDelete: (id: string) => void
+  focusBirthdays: boolean
+  onBirthdayFocusHandled: () => void
 }) {
+  useEffect(() => {
+    if (!focusBirthdays) return
+    const frame = requestAnimationFrame(() => {
+      document.getElementById('family-birthdays')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      onBirthdayFocusHandled()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [focusBirthdays, onBirthdayFocusHandled])
+
   return (
     <div className="content extra-page">
       <div className="page-heading"><div><p>CÔNG CỤ HẰNG NGÀY</p><h1>Tiện ích</h1><span className="page-subtitle">Lịch, tỷ giá, thời tiết, QR và nhắc nhở ở cùng một nơi.</span></div></div>
