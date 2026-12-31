@@ -43,6 +43,7 @@ export function createDemoData(): AppData {
     debts: [],
     fixedExpenses: [],
     savings: [],
+    birthdays: [],
     settings: { theme: 'light', defaultTaxRate: 1.5 },
   }
 }
