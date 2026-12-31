@@ -234,27 +234,63 @@ function lunarDate(date: Date) {
 
 function CalendarCard() {
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1))
+  const [selectedDate, setSelectedDate] = useState(() => new Date())
+  const [luckyMode, setLuckyMode] = useState(false)
   const year = month.getFullYear()
   const monthIndex = month.getMonth()
   const firstOffset = (new Date(year, monthIndex, 1).getDay() + 6) % 7
-  const days = new Date(year, monthIndex + 1, 0).getDate()
   const [todayKey] = useState(() => new Date().toDateString())
-  const cells = [...Array.from({ length: firstOffset }, () => null), ...Array.from({ length: days }, (_, index) => index + 1)]
-  while (cells.length % 7) cells.push(null)
+  const gridStart = new Date(year, monthIndex, 1 - firstOffset)
+  const cells = Array.from({ length: 42 }, (_, index) => new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index))
   const shift = (amount: number) => setMonth(new Date(year, monthIndex + amount, 1))
+  const selectedLunar = lunarDate(selectedDate)
+  const canChi = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý']
+  const chi = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi']
+  const lunarYearName = `${canChi[selectedLunar.year % 10]} ${chi[selectedLunar.year % 12]}`
+  const solarDayName = new Intl.DateTimeFormat('vi-VN', { weekday: 'long' }).format(selectedDate)
+  const lunarMonthName = `Tháng ${selectedLunar.month}${selectedLunar.leap ? ' nhuận' : ''}`
+  const dayChiIndex = (Math.floor((julianDay(selectedDate.getDate(), selectedDate.getMonth() + 1, selectedDate.getFullYear()) - 8) % 12) + 12) % 12
+  const monthChiIndex = (selectedLunar.month + 1) % 12
+  const yearChiIndex = selectedLunar.year % 12
 
   return (
-    <article className="panel extra-card calendar-card">
-      <div className="extra-card-heading"><div className="extra-icon calendar-icon"><CalendarDays size={21} /></div><div><span>NGÀY DƯƠNG & ÂM LỊCH</span><h2>Lịch vạn niên</h2></div></div>
+    <article className="panel extra-card calendar-card vietnam-calendar">
+      <div className="extra-card-heading"><div className="extra-icon calendar-icon"><CalendarDays size={21} /></div><div><span>NGÀY DƯƠNG & ÂM LỊCH</span><h2>Lịch Việt</h2></div></div>
       <div className="calendar-controls"><button onClick={() => shift(-1)} aria-label="Tháng trước">‹</button><strong>{new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' }).format(month)}</strong><button onClick={() => shift(1)} aria-label="Tháng sau">›</button></div>
       <div className="calendar-grid">{['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((day) => <span className="calendar-weekday" key={day}>{day}</span>)}
-        {cells.map((day, index) => {
-          const date = day ? new Date(year, monthIndex, day) : null
+        {cells.map((date, index) => {
           const lunar = date ? lunarDate(date) : null
-          return <span className={date?.toDateString() === todayKey ? 'calendar-day today' : 'calendar-day'} key={`${day ?? 'blank'}-${index}`}>{day && <><strong>{day}</strong><small>{lunar?.day === 1 ? `${lunar.month}${lunar.leap ? '*' : ''}` : lunar?.day}</small></>}</span>
+          const outOfMonth = date.getMonth() !== monthIndex
+          const isToday = date.toDateString() === todayKey
+          const isSelected = date.toDateString() === selectedDate.toDateString()
+          return (
+            <button
+              type="button"
+              className={`calendar-day${outOfMonth ? ' out-month' : ''}${isToday ? ' today' : ''}${isSelected ? ' selected' : ''}${date.getDay() === 0 ? ' sunday' : ''}`}
+              key={`${date.toISOString()}-${index}`}
+              onClick={() => {
+                setSelectedDate(date)
+                if (outOfMonth) setMonth(new Date(date.getFullYear(), date.getMonth(), 1))
+              }}
+            >
+              <strong>{date.getDate()}</strong>
+              <small>{lunar?.day === 1 ? `${lunar.month}/${lunar.year}` : lunar?.day}</small>
+              {lunar?.day === 1 && <i className="lunar-dot green-dot" />}
+            </button>
+          )
         })}
       </div>
-      <p className="calendar-note"><Moon size={14} /> Số nhỏ là ngày âm; tháng nhuận có dấu *. Giờ Việt Nam.</p>
+      <div className="calendar-selected">
+        <div className="lunar-day-block"><span>{solarDayName}</span><strong>{selectedDate.getDate()}</strong><small>{new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' }).format(selectedDate)}</small><b>Dương lịch</b></div>
+        <div className="lunar-info-block">
+          <button className={luckyMode ? 'lucky-toggle active' : 'lucky-toggle'} type="button" onClick={() => setLuckyMode((value) => !value)}>Hoàng đạo</button>
+          <strong>Ngày {selectedLunar.day} {lunarMonthName}</strong>
+          <span>Năm {lunarYearName} Âm lịch</span>
+          <small>Ngày {canChi[(selectedLunar.year + 5) % 10]} {chi[dayChiIndex]}, Tháng {canChi[(selectedLunar.year * 12 + selectedLunar.month + 3) % 10]} {chi[monthChiIndex]}, Năm {canChi[selectedLunar.year % 10]} {chi[yearChiIndex]}</small>
+          {luckyMode && <p className="lucky-note">Thông tin tham khảo; lịch hoàng đạo có thể khác nhau theo nguồn và địa phương.</p>}
+        </div>
+      </div>
+      <p className="calendar-note"><Moon size={14} /> Chọn một ngày để xem thông tin dương lịch và âm lịch.</p>
     </article>
   )
 }

@@ -708,16 +708,24 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
           })
           notify('Đã cập nhật hạn mức')
         }} onFixedSave={(fixed) => updateData((current) => {
-          const fixedExpenses = fixed.id
+          const fixedExpenses = current.fixedExpenses.some((item) => item.id === fixed.id)
             ? current.fixedExpenses.map((item) => item.id === fixed.id ? fixed : item)
             : [fixed, ...current.fixedExpenses]
+          notify('Đã lưu chi tiêu cố định')
           return { ...current, fixedExpenses }
-        })} onFixedDelete={(id) => updateData((current) => ({ ...current, fixedExpenses: current.fixedExpenses.filter((item) => item.id !== id) }))} onSavingSave={(saving) => updateData((current) => {
-          const savings = saving.id
+        })} onFixedDelete={(id) => {
+          updateData((current) => ({ ...current, fixedExpenses: current.fixedExpenses.filter((item) => item.id !== id) }))
+          notify('Đã xóa chi tiêu cố định')
+        }} onSavingSave={(saving) => updateData((current) => {
+          const savings = current.savings.some((item) => item.id === saving.id)
             ? current.savings.map((item) => item.id === saving.id ? saving : item)
             : [saving, ...current.savings]
+          notify('Đã lưu tiền tiết kiệm')
           return { ...current, savings }
-        })} onSavingDelete={(id) => updateData((current) => ({ ...current, savings: current.savings.filter((item) => item.id !== id) }))} />}
+        })} onSavingDelete={(id) => {
+          updateData((current) => ({ ...current, savings: current.savings.filter((item) => item.id !== id) }))
+          notify('Đã xóa khoản tiết kiệm')
+        }} />}
         {page === 'debts' && <DebtsPage data={data} onAdd={openNewDebt} onEdit={openEditDebt} onDelete={deleteDebt} onToggleStatus={(id) => updateData((current) => ({
           ...current,
           debts: current.debts.map((item) => item.id === id ? { ...item, status: item.status === 'paid' ? 'unpaid' : 'paid' } : item),
@@ -830,29 +838,29 @@ function Overview({ data, onAdd, onPage, onEdit }: { data: AppData; onAdd: () =>
         </div>
       </div>
       <section className="summary-grid">
-        <article className="summary-card"><div className="summary-icon green"><ArrowDownLeft size={20} /></div><div><span>Tổng doanh thu</span><strong>{formatMoney(totals.income)}</strong><small>Trong kỳ đã chọn</small></div></article>
-        <article className="summary-card"><div className="summary-icon red"><ArrowUpRight size={20} /></div><div><span>Tổng chi</span><strong>{formatMoney(totals.expense)}</strong><small>Trong kỳ đã chọn</small></div></article>
-        <article className="summary-card tax-summary"><div className="summary-icon orange"><Percent size={20} /></div><div><span>Thuế ước tính</span><strong>{formatMoney(totals.tax)}</strong><small>Tính theo tỷ lệ từng khoản thu</small></div></article>
-        <article className="summary-card balance"><div className="summary-icon purple"><CircleDollarSign size={20} /></div><div><span>Số dư sau thuế dự kiến</span><strong>{formatMoney(totals.income - totals.expense - totals.tax)}</strong><small>{totals.income - totals.expense - totals.tax >= 0 ? 'Thu trừ chi và thuế ước tính' : 'Cần kiểm soát chi tiêu'}</small></div></article>
+        <button type="button" className="summary-card overview-link" onClick={() => onPage('transactions')}><div className="summary-icon green"><ArrowDownLeft size={20} /></div><div><span>Tổng doanh thu</span><strong>{formatMoney(totals.income)}</strong><small>Trong kỳ đã chọn · Xem giao dịch</small></div></button>
+        <button type="button" className="summary-card overview-link" onClick={() => onPage('transactions')}><div className="summary-icon red"><ArrowUpRight size={20} /></div><div><span>Tổng chi</span><strong>{formatMoney(totals.expense)}</strong><small>Trong kỳ đã chọn · Xem giao dịch</small></div></button>
+        <button type="button" className="summary-card tax-summary overview-link" onClick={() => onPage('transactions')}><div className="summary-icon orange"><Percent size={20} /></div><div><span>Thuế ước tính</span><strong>{formatMoney(totals.tax)}</strong><small>Tính theo tỷ lệ từng khoản thu · Chi tiết</small></div></button>
+        <button type="button" className="summary-card balance overview-link" onClick={() => onPage('transactions')}><div className="summary-icon purple"><CircleDollarSign size={20} /></div><div><span>Số dư sau thuế dự kiến</span><strong>{formatMoney(totals.income - totals.expense - totals.tax)}</strong><small>{totals.income - totals.expense - totals.tax >= 0 ? 'Thu trừ chi và thuế ước tính' : 'Cần kiểm soát chi tiêu'} · Mở sổ cái</small></div></button>
       </section>
 
       <section className="finance-planner-grid">
-        <article className="planner-card receivable">
+        <button type="button" className="planner-card receivable overview-link" onClick={() => onPage('debts')}>
           <div className="planner-icon"><NotebookTabs size={20} /></div>
           <div><span>Nợ phải thu</span><strong>{formatMoney(data.debts.filter((item) => item.type === 'receivable' && item.status === 'unpaid').reduce((sum, item) => sum + item.amount, 0))}</strong><small>{data.debts.filter((item) => item.type === 'receivable' && item.status === 'unpaid').length} khoản chưa thu</small></div>
-        </article>
-        <article className="planner-card payable">
+        </button>
+        <button type="button" className="planner-card payable overview-link" onClick={() => onPage('debts')}>
           <div className="planner-icon"><WalletCards size={20} /></div>
           <div><span>Nợ phải trả</span><strong>{formatMoney(data.debts.filter((item) => item.type === 'payable' && item.status === 'unpaid').reduce((sum, item) => sum + item.amount, 0))}</strong><small>{data.debts.filter((item) => item.type === 'payable' && item.status === 'unpaid').length} khoản chưa trả</small></div>
-        </article>
-        <article className="planner-card fixed-expense">
+        </button>
+        <button type="button" className="planner-card fixed-expense overview-link" onClick={() => onPage('budgets')}>
           <div className="planner-icon"><CalendarRange size={20} /></div>
           <div><span>Chi cố định / tháng</span><strong>{formatMoney(data.fixedExpenses.reduce((sum, item) => sum + item.amount, 0))}</strong><small>{data.fixedExpenses.length} khoản đã nhập</small></div>
-        </article>
-        <article className="planner-card saving">
+        </button>
+        <button type="button" className="planner-card saving overview-link" onClick={() => onPage('budgets')}>
           <div className="planner-icon"><PiggyBank size={20} /></div>
           <div><span>Tiền tiết kiệm</span><strong>{formatMoney(data.savings.reduce((sum, item) => sum + item.amount, 0))}</strong><small>{data.savings.length} khoản đã tiết kiệm</small></div>
-        </article>
+        </button>
       </section>
 
       <section className="charts-grid">
@@ -996,9 +1004,13 @@ function BudgetsPage({
   const [fixedName, setFixedName] = useState('')
   const [fixedAmount, setFixedAmount] = useState('')
   const [fixedDueDay, setFixedDueDay] = useState('1')
+  const [fixedNote, setFixedNote] = useState('')
+  const [editingFixedId, setEditingFixedId] = useState('')
   const [savingName, setSavingName] = useState('')
   const [savingAmount, setSavingAmount] = useState('')
   const [savingDate, setSavingDate] = useState(() => toISODate(new Date()))
+  const [savingNote, setSavingNote] = useState('')
+  const [editingSavingId, setEditingSavingId] = useState('')
 
   return (
     <div className="content">
@@ -1029,22 +1041,41 @@ function BudgetsPage({
             event.preventDefault()
             const amount = Number(fixedAmount)
             if (!fixedName.trim() || amount < 1) return
-            onFixedSave({ id: `fixed-${Date.now()}`, name: fixedName.trim(), amount, dueDay: Math.max(1, Math.min(31, Number(fixedDueDay) || 1)), note: '' })
+            onFixedSave({
+              id: editingFixedId || `fixed-${Date.now()}`,
+              name: fixedName.trim(),
+              amount,
+              dueDay: Math.max(1, Math.min(31, Number(fixedDueDay) || 1)),
+              note: fixedNote.trim(),
+            })
             setFixedName('')
             setFixedAmount('')
+            setFixedDueDay('1')
+            setFixedNote('')
+            setEditingFixedId('')
           }}>
             <input value={fixedName} onChange={(event) => setFixedName(event.target.value)} placeholder="Tên khoản cố định" required />
             <input type="number" min="1" value={fixedAmount} onChange={(event) => setFixedAmount(event.target.value)} placeholder="Số tiền" required />
             <input type="number" min="1" max="31" value={fixedDueDay} onChange={(event) => setFixedDueDay(event.target.value)} aria-label="Ngày thanh toán" />
-            <button type="submit"><Plus size={16} />Thêm</button>
+            <input value={fixedNote} onChange={(event) => setFixedNote(event.target.value)} placeholder="Ghi chú (tùy chọn)" />
+            <button type="submit">{editingFixedId ? <Pencil size={16} /> : <Plus size={16} />}{editingFixedId ? 'Cập nhật' : 'Thêm'}</button>
           </form>
           <div className="planner-list">
             {data.fixedExpenses.map((item) => (
               <div className="planner-row" key={item.id}>
                 <div className="planner-row-icon purple"><CalendarRange size={17} /></div>
-                <div><strong>{item.name}</strong><span>Ngày {item.dueDay} hàng tháng</span></div>
+                <div><strong>{item.name}</strong><span>Ngày {item.dueDay} hàng tháng{item.note ? ` · ${item.note}` : ''}</span></div>
                 <b>{formatMoney(item.amount)}</b>
-                <button className="danger-icon" onClick={() => onFixedDelete(item.id)} aria-label={`Xóa ${item.name}`}><Trash2 size={15} /></button>
+                <div className="row-actions">
+                  <button onClick={() => {
+                    setEditingFixedId(item.id)
+                    setFixedName(item.name)
+                    setFixedAmount(String(item.amount))
+                    setFixedDueDay(String(item.dueDay))
+                    setFixedNote(item.note)
+                  }} aria-label={`Sửa ${item.name}`}><Pencil size={15} /></button>
+                  <button onClick={() => onFixedDelete(item.id)} aria-label={`Xóa ${item.name}`}><Trash2 size={15} /></button>
+                </div>
               </div>
             ))}
             {!data.fixedExpenses.length && <div className="small-empty">Chưa có chi tiêu cố định</div>}
@@ -1057,22 +1088,40 @@ function BudgetsPage({
             event.preventDefault()
             const amount = Number(savingAmount)
             if (!savingName.trim() || amount < 1) return
-            onSavingSave({ id: `saving-${Date.now()}`, name: savingName.trim(), amount, date: savingDate, note: '' })
+            onSavingSave({
+              id: editingSavingId || `saving-${Date.now()}`,
+              name: savingName.trim(),
+              amount,
+              date: savingDate,
+              note: savingNote.trim(),
+            })
             setSavingName('')
             setSavingAmount('')
+            setSavingNote('')
+            setEditingSavingId('')
           }}>
             <input value={savingName} onChange={(event) => setSavingName(event.target.value)} placeholder="Tên quỹ hoặc mục tiêu" required />
             <input type="number" min="1" value={savingAmount} onChange={(event) => setSavingAmount(event.target.value)} placeholder="Số tiền" required />
             <input type="date" value={savingDate} onChange={(event) => setSavingDate(event.target.value)} aria-label="Ngày tiết kiệm" />
-            <button type="submit"><Plus size={16} />Thêm</button>
+            <input value={savingNote} onChange={(event) => setSavingNote(event.target.value)} placeholder="Ghi chú (tùy chọn)" />
+            <button type="submit">{editingSavingId ? <Pencil size={16} /> : <Plus size={16} />}{editingSavingId ? 'Cập nhật' : 'Thêm'}</button>
           </form>
           <div className="planner-list">
             {data.savings.map((item) => (
               <div className="planner-row" key={item.id}>
                 <div className="planner-row-icon green"><PiggyBank size={17} /></div>
-                <div><strong>{item.name}</strong><span>{parseISODate(item.date).toLocaleDateString('vi-VN')}</span></div>
+                <div><strong>{item.name}</strong><span>{parseISODate(item.date).toLocaleDateString('vi-VN')}{item.note ? ` · ${item.note}` : ''}</span></div>
                 <b>{formatMoney(item.amount)}</b>
-                <button className="danger-icon" onClick={() => onSavingDelete(item.id)} aria-label={`Xóa ${item.name}`}><Trash2 size={15} /></button>
+                <div className="row-actions">
+                  <button onClick={() => {
+                    setEditingSavingId(item.id)
+                    setSavingName(item.name)
+                    setSavingAmount(String(item.amount))
+                    setSavingDate(item.date)
+                    setSavingNote(item.note)
+                  }} aria-label={`Sửa ${item.name}`}><Pencil size={15} /></button>
+                  <button onClick={() => onSavingDelete(item.id)} aria-label={`Xóa ${item.name}`}><Trash2 size={15} /></button>
+                </div>
               </div>
             ))}
             {!data.savings.length && <div className="small-empty">Chưa có tiền tiết kiệm</div>}
