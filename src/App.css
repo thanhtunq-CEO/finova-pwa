@@ -170,6 +170,7 @@ tbody tr:hover { background: var(--canvas); }
 
 .planner-section-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 14px; }
 .planner-panel { padding: 16px; }
+.planner-panel.planner-highlight { box-shadow: 0 0 0 3px rgba(91,97,230,.18), 0 12px 28px rgba(46,51,94,.10); transition: box-shadow .25s ease; scroll-margin-top: 16px; }
 .planner-total { color: var(--primary); background: #eef0ff; border-radius: 999px; padding: 7px 9px; font-size: 11px; font-weight: 800; }
 .planner-form { display: grid; grid-template-columns: 1.2fr 1fr 72px 1fr 84px; gap: 7px; margin-top: 14px; }
 .planner-form.saving-form { grid-template-columns: 1.2fr 1fr 132px 1fr 84px; }
@@ -382,7 +383,7 @@ tbody tr:hover { background: var(--canvas); }
 .calendar-day small { color: var(--muted); font-size: 10px; }
 .calendar-day.today { background: var(--primary); color: #fff; }
 .calendar-day.today small { color: #fff; }
-.vietnam-calendar { width: 100%; min-height: 620px; }
+.vietnam-calendar { grid-column: 1 / -1; width: 100%; min-height: 620px; }
 .vietnam-calendar .calendar-grid { gap: 2px; }
 .vietnam-calendar .calendar-day { position: relative; min-height: 66px; border: 0; background: transparent; font-family: inherit; }
 .vietnam-calendar .calendar-day:hover { background: var(--canvas); }
@@ -395,6 +396,10 @@ tbody tr:hover { background: var(--canvas); }
 .vietnam-calendar .calendar-day.today strong { color: var(--primary); }
 .vietnam-calendar .calendar-day.today small { color: var(--muted); }
 .vietnam-calendar .calendar-day.selected { box-shadow: inset 0 0 0 2px #cf6f5d; background: #fffaf8; color: var(--ink); }
+.vietnam-calendar .calendar-day:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.vietnam-calendar .calendar-controls { margin: 20px 0 14px; }
+.vietnam-calendar .calendar-controls strong { font-size: 21px; letter-spacing: .3px; }
+.vietnam-calendar .calendar-controls button { width: 44px; height: 44px; display: grid; place-items: center; border-color: var(--ink); color: var(--ink); }
 .lunar-dot { position: absolute; right: 12%; bottom: 8px; width: 6px; height: 6px; border-radius: 50%; background: #18a77a; }
 .calendar-selected { display: grid; grid-template-columns: 38% 62%; margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .lunar-day-block { min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 1px solid var(--line); text-align: center; }
