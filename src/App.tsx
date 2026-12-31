@@ -609,6 +609,7 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
             debts: Array.isArray(imported.debts) ? imported.debts : [],
             fixedExpenses: Array.isArray(imported.fixedExpenses) ? imported.fixedExpenses : [],
             savings: Array.isArray(imported.savings) ? imported.savings : [],
+            birthdays: Array.isArray(imported.birthdays) ? imported.birthdays : [],
           }))
           notify('Đã khôi phục dữ liệu JSON')
         }
@@ -741,7 +742,20 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
           debts: current.debts.map((item) => item.id === id ? { ...item, status: item.status === 'paid' ? 'unpaid' : 'paid' } : item),
         }))} />}
         {page === 'categories' && <CategoriesPage data={data} onAdd={openNewCategory} onEdit={openEditCategory} onDelete={deleteCategory} />}
-        {page === 'utilities' && <UtilitiesPage weather={weather} />}
+        {page === 'utilities' && <UtilitiesPage
+          weather={weather}
+          birthdays={data.birthdays || []}
+          onBirthdaySave={(birthday) => updateData((current) => ({
+            ...current,
+            birthdays: (current.birthdays || []).some((item) => item.id === birthday.id)
+              ? (current.birthdays || []).map((item) => item.id === birthday.id ? birthday : item)
+              : [birthday, ...(current.birthdays || [])],
+          }))}
+          onBirthdayDelete={(id) => updateData((current) => ({
+            ...current,
+            birthdays: (current.birthdays || []).filter((item) => item.id !== id),
+          }))}
+        />}
         {page === 'games' && <GamesPage />}
         {page === 'settings' && (
           <SettingsPage
