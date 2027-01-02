@@ -87,6 +87,7 @@ const iconMap = {
 
 const iconOptions = Object.keys(iconMap)
 const iconColors = ['#5b61e6', '#18a77a', '#f59e0b', '#ec4899', '#8b5cf6', '#ef6a67', '#14b8a6', '#94a3b8']
+const chartColors = ['#00dddd', '#00b9bd', '#009da3', '#4ce5e5', '#008f99', '#00c4c0', '#6feaea', '#007f86']
 
 function App() {
   const [demoMode, setDemoMode] = useState(false)
@@ -949,11 +950,11 @@ function Overview({ data, onAdd, onPage, onBudgetSection, birthdays, onBirthdayD
             <div className="donut-layout">
               <div className="donut">
                 <ResponsiveContainer width="100%" height="100%">
-                  <PieChart><Pie data={categoryTotals} innerRadius={68} outerRadius={91} paddingAngle={3} dataKey="value" stroke="none">{categoryTotals.map((item) => <Cell key={item.name} fill={item.color} />)}</Pie><Tooltip formatter={(value) => formatMoney(Number(value))} /></PieChart>
+                  <PieChart><Pie data={categoryTotals} innerRadius={68} outerRadius={91} paddingAngle={3} dataKey="value" stroke="none">{categoryTotals.map((item, index) => <Cell key={item.name} fill={chartColors[index % chartColors.length]} />)}</Pie><Tooltip formatter={(value) => formatMoney(Number(value))} /></PieChart>
                 </ResponsiveContainer>
                 <div className="donut-center"><strong>{formatMoney(totals.expense)}</strong><span>Tổng chi</span></div>
               </div>
-              <div className="legend">{categoryTotals.map((item) => <div className="legend-row" key={item.name}><i style={{ background: item.color }} /><span>{item.name}</span><strong>{formatMoney(item.value)}</strong></div>)}</div>
+              <div className="legend">{categoryTotals.map((item, index) => <div className="legend-row" key={item.name}><i style={{ background: chartColors[index % chartColors.length] }} /><span>{item.name}</span><strong>{formatMoney(item.value)}</strong></div>)}</div>
             </div>
           ) : <EmptyState title="Chưa có chi tiêu" text="Thêm giao dịch chi để xem biểu đồ" onAdd={onAdd} />}
         </article>
@@ -961,7 +962,7 @@ function Overview({ data, onAdd, onPage, onBudgetSection, birthdays, onBirthdayD
         <article className="panel bar-chart-card">
           <div className="panel-head"><div><span>{selectedMonth === 'all' ? 'So sánh theo tháng' : 'So sánh theo ngày'}</span><strong>Doanh thu & chi phí</strong></div><div className="chart-legend"><i className="income-dot" /> Thu <i className="expense-dot" /> Chi</div></div>
           {trendChart.length ? (
-            <div className="bar-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={trendChart} margin={{ top: 18, right: 8, left: -12, bottom: 0 }}><CartesianGrid strokeDasharray="4 4" vertical={false} stroke="var(--line)" /><XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--muted)' }} /><YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--muted)' }} tickFormatter={(value) => `${value / 1000000}tr`} /><Tooltip formatter={(value) => formatMoney(Number(value))} /><Bar dataKey="income" name="Doanh thu" fill="#5b61e6" radius={[5, 5, 0, 0]} maxBarSize={18} /><Bar dataKey="expense" name="Chi phí" fill="#f59e0b" radius={[5, 5, 0, 0]} maxBarSize={18} /></BarChart></ResponsiveContainer></div>
+            <div className="bar-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={trendChart} margin={{ top: 18, right: 8, left: -12, bottom: 0 }}><CartesianGrid strokeDasharray="4 4" vertical={false} stroke="var(--line)" /><XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--muted)' }} /><YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--muted)' }} tickFormatter={(value) => `${value / 1000000}tr`} /><Tooltip formatter={(value) => formatMoney(Number(value))} /><Bar dataKey="income" name="Doanh thu" fill="#00dddd" radius={[5, 5, 0, 0]} maxBarSize={18} /><Bar dataKey="expense" name="Chi phí" fill="#008f99" radius={[5, 5, 0, 0]} maxBarSize={18} /></BarChart></ResponsiveContainer></div>
           ) : <EmptyState title="Chưa có dữ liệu" text="Thêm thu hoặc chi để xem biểu đồ" onAdd={onAdd} />}
         </article>
       </section>
@@ -1124,7 +1125,7 @@ function BudgetsPage({
             <article className="panel budget-card" key={category.id}>
               <div className="budget-head"><div className="budget-icon" style={{ color: category.color, background: `${category.color}16` }}><Icon size={20} /></div><div><strong>{category.name}</strong><span>{spent ? `${percent.toFixed(0)}% đã sử dụng` : 'Chưa phát sinh chi tiêu'}</span></div></div>
               <div className="budget-values"><strong>{formatMoney(spent)}</strong><span>/ {budget ? formatMoney(budget) : 'Chưa đặt hạn mức'}</span></div>
-              <div className="progress"><i className={percent >= 90 ? 'danger' : percent >= 70 ? 'warning' : ''} style={{ width: `${percent}%`, background: percent >= 90 ? '#ef6a67' : percent >= 70 ? '#f59e0b' : category.color }} /></div>
+              <div className="progress"><i className={percent >= 90 ? 'danger' : percent >= 70 ? 'warning' : ''} style={{ width: `${percent}%`, background: percent >= 90 ? '#ef6a67' : percent >= 70 ? '#f59e0b' : '#00dddd' }} /></div>
               <BudgetEditor categoryId={category.id} amount={budget} onSave={onSave} />
             </article>
           )
