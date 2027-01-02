@@ -66,13 +66,14 @@ main { flex: 1; min-width: 0; }
 .summary-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex: none; }
 .summary-icon.green { background: #e9f8f3; color: var(--green); }
 .summary-icon.red { background: #fff0ef; color: var(--red); }
-.summary-icon.purple { background: #eeefff; color: #000; }
+.summary-icon.purple { background: #eeefff; color: #30369f; }
 .summary-icon.orange,.tax-icon { background: #fff5e5; color: #d78a09; }
 .summary-card span { display: block; color: var(--muted); font-size: 12px; margin: 1px 0 7px; }
 .summary-card strong { display: block; font-size: 20px; letter-spacing: -.5px; white-space: nowrap; }
 .summary-card small { display: block; color: var(--muted); font-size: 9px; margin-top: 8px; }
 .overview-link { width: 100%; border: 1px solid var(--line); color: var(--ink); font-family: inherit; text-align: left; cursor: pointer; transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
-.overview-link:hover { transform: translateY(-2px); border-color: #bdc2e8; box-shadow: 0 10px 24px rgba(63,70,199,.10); }
+.overview-link:hover { transform: translateY(-2px); border-color: var(--primary); background: var(--primary); color: #000; box-shadow: 0 8px 20px rgba(0,180,180,.14); }
+.overview-link:hover span,.overview-link:hover small { color: #000; }
 .finance-planner-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-top: 12px; }
 .planner-card { min-height: 92px; display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); font-family: inherit; text-align: left; }
 .planner-card .planner-icon { width: 38px; height: 38px; flex: none; }
@@ -82,7 +83,9 @@ main { flex: 1; min-width: 0; }
 .planner-card.receivable .planner-icon { background: #eaf8f3; color: var(--green); }
 .planner-card.payable .planner-icon { background: #fff0ef; color: var(--red); }
 .planner-card.fixed-expense .planner-icon { background: #fff5e5; color: #d78a09; }
-.planner-card.saving .planner-icon { background: #eeefff; color: #000; }
+.planner-card.saving .planner-icon { background: #eeefff; color: #30369f; }
+.planner-card:hover { background: var(--primary); color: #000; }
+.planner-card:hover span,.planner-card:hover small { color: #000; }
 .heading-actions { display: flex; align-items: center; gap: 9px; }
 .dashboard-period { min-height: 40px; display: flex; align-items: center; gap: 5px; padding: 0 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: #000; }
 .dashboard-period select { max-width: 118px; height: 34px; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 11px; font-weight: 700; }
@@ -118,7 +121,7 @@ main { flex: 1; min-width: 0; }
 .chart-legend { color: var(--muted); font-size: 9px; display: flex; align-items: center; gap: 5px; }
 .chart-legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
 .chart-legend i.income-dot { background: var(--primary); margin-left: 4px; }
-.chart-legend i.expense-dot { background: var(--orange); margin-left: 8px; }
+.chart-legend i.expense-dot { background: #008f99; margin-left: 8px; }
 .bar-chart { height: 270px; padding-top: 8px; }
 .recent-panel { margin-top: 14px; min-height: 330px; padding: 18px; }
 .transaction-list { margin-top: 10px; }
@@ -135,7 +138,7 @@ main { flex: 1; min-width: 0; }
 .search-field { height: 40px; border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: center; gap: 8px; color: var(--muted); padding: 0 10px; }
 .filter-panel .search-field { flex: 1 1 240px; }
 .search-field input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 12px; }
-.filter-panel select { min-width: 126px; height: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); padding: 0 8px; font-size: 11px; }
+.filter-panel select { min-width: 126px; height: 40px; border: 1px solid var(--primary); border-radius: 8px; background: var(--primary); color: #000; padding: 0 8px; font-size: 11px; font-weight: 750; }
 .date-range { display: flex; gap: 7px; }
 .date-range label { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; }
 .date-range input { height: 40px; max-width: 150px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); padding: 0 7px; }
@@ -184,7 +187,7 @@ tbody tr:hover { background: var(--canvas); }
 
 .planner-section-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 14px; }
 .planner-panel { padding: 16px; }
-.planner-panel.planner-highlight { box-shadow: 0 0 0 3px rgba(91,97,230,.18), 0 12px 28px rgba(46,51,94,.10); transition: box-shadow .25s ease; scroll-margin-top: 16px; }
+.planner-panel.planner-highlight { box-shadow: 0 0 0 3px rgba(0,221,221,.32), 0 12px 28px rgba(0,0,0,.08); transition: box-shadow .25s ease; scroll-margin-top: 16px; }
 .planner-total { color: #000; background: var(--primary); border-radius: 999px; padding: 7px 9px; font-size: 11px; font-weight: 800; }
 .planner-form { display: grid; grid-template-columns: 1.2fr 1fr 72px 1fr 84px; gap: 7px; margin-top: 14px; }
 .planner-form.saving-form { grid-template-columns: 1.2fr 1fr 132px 1fr 84px; }
@@ -193,7 +196,7 @@ tbody tr:hover { background: var(--canvas); }
 .planner-list { margin-top: 12px; }
 .planner-row { min-height: 58px; display: grid; grid-template-columns: 38px 1fr auto auto; align-items: center; gap: 9px; border-top: 1px solid var(--line); }
 .planner-row-icon { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; }
-.planner-row-icon.purple { background: #eef0ff; color: #000; }
+.planner-row-icon.purple { background: #eef0ff; color: #30369f; }
 .planner-row-icon.green { background: #eaf8f3; color: var(--green); }
 .planner-row strong { display: block; font-size: 12px; }
 .planner-row span { display: block; color: var(--muted); font-size: 9px; margin-top: 3px; }
@@ -206,13 +209,13 @@ tbody tr:hover { background: var(--canvas); }
 .debt-summary .planner-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; }
 .debt-summary.receivable .planner-icon { background: #eaf8f3; color: var(--green); }
 .debt-summary.payable .planner-icon { background: #fff0ef; color: var(--red); }
-.debt-summary.balance .planner-icon { background: #eef0ff; color: #000; }
+.debt-summary.balance .planner-icon { background: #eef0ff; color: #30369f; }
 .debt-summary span { display: block; color: var(--muted); font-size: 11px; }
 .debt-summary strong { display: block; margin-top: 6px; font-size: 17px; }
 .debt-panel { overflow: hidden; }
 .debt-toolbar { min-height: 68px; display: flex; align-items: center; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); }
 .debt-toolbar .search-field { flex: 1 1 220px; }
-.debt-toolbar select { height: 40px; min-width: 150px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); padding: 0 8px; font-size: 11px; }
+.debt-toolbar select { height: 40px; min-width: 150px; border: 1px solid var(--primary); border-radius: 8px; background: var(--primary); color: #000; padding: 0 8px; font-size: 11px; font-weight: 750; }
 .debt-row { min-height: 78px; display: grid; grid-template-columns: 92px minmax(150px,1fr) 210px 130px 82px auto; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .debt-row:last-child { border-bottom: 0; }
 .debt-kind span { display: inline-flex; min-height: 30px; align-items: center; border-radius: 999px; padding: 0 9px; font-size: 10px; font-weight: 800; }
@@ -243,7 +246,8 @@ tbody tr:hover { background: var(--canvas); }
 .tax-rate-control input { width: 68px; height: 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); padding: 0 8px; }
 .tax-disclaimer { grid-column: 2/-1; margin: -5px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
 .export-button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 11px; }
-.settings-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--primary); color: #000; display: grid; place-items: center; }
+.settings-icon { width: 44px; height: 44px; border-radius: 10px; background: #eeefff; color: #30369f; display: grid; place-items: center; }
+.settings-icon.tax-icon { background: #fff5e5; color: #d78a09; }
 .settings-copy strong { display: block; font-size: 13px; }
 .settings-copy span { display: block; color: var(--muted); font-size: 10px; margin-top: 5px; }
 .theme-switch { display: grid; grid-template-columns: 1fr 1fr; background: var(--canvas); border-radius: 8px; padding: 3px; }
@@ -369,7 +373,7 @@ tbody tr:hover { background: var(--canvas); }
 .currency-icon { background: #eaf8f3; color: #147852; }
 .calendar-icon { background: #f0edff; color: #563db6; }
 .qr-icon { background: #fff0e7; color: #b94a16; }
-.reminder-icon { background: #fff1f4; color: #b52e58; }
+.reminder-icon,.birthday-icon { background: #fff1f4; color: #b52e58; }
 .quiz-icon { background: #e8f4ff; color: #245cbe; }
 .quote-icon { background: #fff6dd; color: #986900; }
 .poem-icon { background: #f4edff; color: #6941a5; }
@@ -405,7 +409,7 @@ tbody tr:hover { background: var(--canvas); }
 .vietnam-calendar .calendar-day small { min-height: 12px; font-size: 11px; }
 .vietnam-calendar .calendar-day.out-month { opacity: .22; }
 .vietnam-calendar .calendar-day.sunday strong,
-.vietnam-calendar .calendar-day.sunday small { color: #cf5a45; }
+.vietnam-calendar .calendar-day.sunday small { color: #000; }
 .vietnam-calendar .calendar-day.today { background: var(--primary); color: #000; box-shadow: none; }
 .vietnam-calendar .calendar-day.today strong,.vietnam-calendar .calendar-day.today small { color: #000; font-weight: 800; }
 .vietnam-calendar .calendar-day.selected { box-shadow: inset 0 0 0 2px var(--primary); background: var(--primary); color: #000; font-weight: 800; }
@@ -418,7 +422,7 @@ tbody tr:hover { background: var(--canvas); }
 .calendar-selected { display: grid; grid-template-columns: 38% 62%; margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .lunar-day-block { min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 1px solid var(--line); text-align: center; }
 .lunar-day-block span { color: var(--muted); font-size: 13px; }
-.lunar-day-block strong { margin: 6px 0 2px; color: #21765f; font-size: 58px; line-height: 1; }
+.lunar-day-block strong { margin: 6px 0 2px; color: #000; font-size: 58px; line-height: 1; }
 .lunar-day-block small { margin-top: 8px; color: var(--muted); font-size: 13px; }
 .lunar-day-block b { margin-top: 10px; font-size: 13px; }
 .lunar-info-block { position: relative; min-height: 170px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 18px; }
@@ -452,10 +456,10 @@ tbody tr:hover { background: var(--canvas); }
 .currency-pair { display: grid; grid-template-columns: 1fr 42px 1fr; align-items: end; gap: 8px; }
 .swap-button { height: 42px; margin-bottom: 1px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: #000; }
 .currency-form > .primary-button { min-height: 44px; font-size: 15px; }
-.currency-result { display: grid; gap: 5px; margin-top: 15px; padding: 13px; border-radius: 10px; background: #eaf8f3; color: #147852; }
+.currency-result { display: grid; gap: 5px; margin-top: 15px; padding: 13px; border: 1px solid var(--primary); border-radius: 10px; background: #fff; color: #000; }
 .currency-result span,.currency-result small { font-size: 12px; }
 .currency-result strong { font-size: 22px; overflow-wrap: anywhere; }
-.currency-result small { color: #376651; }
+.currency-result small { color: #353535; }
 .extra-error { color: #a62e2e; }
 .extra-success { color: #147852; }
 .qr-video { display: none; width: 100%; max-height: 250px; margin-top: 14px; border-radius: 10px; background: #111; object-fit: cover; }
@@ -472,18 +476,47 @@ tbody tr:hover { background: var(--canvas); }
 .quiz-question { margin: 22px 0 15px; font-size: 20px; font-weight: 750; line-height: 1.45; }
 .quiz-options { display: grid; gap: 9px; }
 .quiz-options button { min-height: 46px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); font-size: 15px; text-align: left; }
-.quiz-options button:not(:disabled):hover { border-color: var(--primary); background: #f0f1ff; }
+.quiz-options button:not(:disabled):hover { border-color: var(--primary); background: var(--primary); color: #000; font-weight: 800; }
 .quiz-options button.correct { border-color: #42a982; background: #eaf8f3; color: #126b4c; }
 .quiz-options button.incorrect { border-color: #df6969; background: #fff0ef; color: #a62e2e; }
 .quiz-feedback { margin-top: 12px; color: #a62e2e; font-size: 14px; font-weight: 700; }
 .quiz-feedback.correct-text { color: #147852; }
 .game-next { width: 100%; min-height: 44px; margin-top: 15px; font-size: 14px; }
-.quote-card blockquote { min-height: 115px; display: flex; align-items: center; margin: 16px 0; padding: 20px; border-left: 4px solid #e8b831; border-radius: 0 12px 12px 0; background: #fff9e8; color: #59491e; font-size: 21px; font-weight: 700; line-height: 1.55; }
+.quote-card blockquote { min-height: 115px; display: flex; align-items: center; margin: 16px 0; padding: 20px; border-left: 4px solid var(--primary); border-radius: 0 12px 12px 0; background: #fff; color: #000; font-size: 21px; font-weight: 700; line-height: 1.55; }
 .quote-card .secondary-button { padding: 0 13px; font-size: 14px; }
 .poem-form { display: grid; gap: 12px; margin-top: 17px; }
 .poem-form button { min-height: 44px; font-size: 14px; }
-.poem-result { margin-top: 16px; padding: 15px; border-radius: 10px; background: #f7f2ff; color: #49365f; text-align: center; }
+.poem-result { margin-top: 16px; padding: 15px; border: 1px solid var(--primary); border-radius: 10px; background: #fff; color: #000; text-align: center; }
 .poem-result p { margin: 4px 0; font-size: 16px; line-height: 1.55; }
+
+.top-add:hover,.desktop-add:hover,.primary-button:hover,.empty-state button:hover,.planner-form button:hover,.budget-editor button:hover,.receipt-select:hover,.demo-link:hover {
+  background: var(--primary-dark);
+  color: #000;
+}
+.secondary-button:hover,.panel-head button:hover,.backup-actions button:hover,.menu-button:hover,.calendar-controls button:hover,.swap-button:hover {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #000;
+}
+.overview-link:hover,.planner-card:hover,.debt-summary:hover { border-color: var(--primary); }
+.transaction-row:hover,.category-row:hover,.debt-row:hover,.overview-birthday-row:hover { background: var(--primary); color: #000; }
+.transaction-row:hover .transaction-name strong,.transaction-row:hover .transaction-name span,.transaction-row:hover .amount { color: #000; font-weight: 800; }
+.debt-row:hover .debt-main span,.debt-row:hover .debt-dates { color: #000; }
+.dashboard-period { background: var(--primary); border-color: var(--primary); }
+.dashboard-period select { background: var(--primary); color: #000; font-weight: 800; }
+.currency-form select { background: var(--primary); color: #000; font-weight: 750; }
+select option:checked { background: var(--primary); color: #000; }
+input[type="checkbox"],input[type="radio"] { accent-color: var(--primary-dark); }
+.filter-panel input:focus,.filter-panel select:focus,.date-range input:focus,.planner-form input:focus,.budget-editor input:focus,.birthday-form input:focus,.currency-form input:focus,.currency-form select:focus,.reminder-time input:focus,.poem-form input:focus,.tax-rate-control input:focus {
+  border-color: var(--primary-dark);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(0,221,221,.22);
+}
+.nav-item.active,.mobile-nav button.active,.type-switch button.active.expense,.type-switch button.active.income,.category-picker button.active,.icon-picker button.active,.vietnam-calendar .calendar-day.selected,.vietnam-calendar .calendar-day.today,.calendar-day.today,.lucky-toggle.active,.theme-switch button.active {
+  background-color: var(--primary);
+  color: #000;
+  font-weight: 800;
+}
 
 @media (max-width: 1100px) {
   .summary-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
