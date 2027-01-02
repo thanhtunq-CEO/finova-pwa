@@ -12,13 +12,12 @@ import {
   Landmark,
   LayoutDashboard,
   Menu,
-  Moon,
   Plus,
   ReceiptText,
   Search,
   Settings,
-  ShoppingBag,
   Sun,
+  ShoppingBag,
   Store,
   Target,
   Trash2,
@@ -669,10 +668,7 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
         </nav>
         <div className="sidebar-bottom">
           <button className="nav-item" onClick={() => setPage('settings')}><Settings size={19} /><span>Cài đặt & Sao lưu</span></button>
-          <button className="nav-item" onClick={() => updateData((current) => ({ ...current, settings: { theme: current.settings.theme === 'light' ? 'dark' : 'light' } }))}>
-            {data.settings.theme === 'light' ? <Moon size={19} /> : <Sun size={19} />}
-            <span>{data.settings.theme === 'light' ? 'Giao diện tối' : 'Giao diện sáng'}</span>
-          </button>
+          <div className="nav-item appearance-indicator"><span className="appearance-dot" /><span>Giao diện sáng</span></div>
           <div className="profile">
             <button className="avatar-button" onClick={() => avatarInputRef.current?.click()} title="Thay đổi ảnh đại diện" aria-label="Thay đổi ảnh đại diện">
               {avatar ? <img className="avatar" src={avatar} alt="" /> : <span className="avatar">{demo ? 'DE' : (user?.email || 'U').slice(0, 2).toUpperCase()}</span>}
@@ -770,7 +766,6 @@ function FinanceApp({ user, initialData, demo = false, onExitDemo }: { user: Use
         {page === 'settings' && (
           <SettingsPage
             data={data}
-            onTheme={(theme) => updateData((current) => ({ ...current, settings: { ...current.settings, theme } }))}
             onTaxRate={(defaultTaxRate) => updateData((current) => ({ ...current, settings: { ...current.settings, defaultTaxRate } }))}
             onExportJSON={() => { exportJSON(data); notify('Đã xuất dữ liệu JSON') }}
             onExportCSV={() => { exportCSV(data); notify('Đã xuất dữ liệu CSV') }}
@@ -1382,12 +1377,12 @@ function CategoriesPage({ data, onAdd, onEdit, onDelete }: { data: AppData; onAd
   )
 }
 
-function SettingsPage({ data, onTheme, onTaxRate, onExportJSON, onExportCSV, onImport }: { data: AppData; onTheme: (theme: 'light' | 'dark') => void; onTaxRate: (rate: number) => void; onExportJSON: () => void; onExportCSV: () => void; onImport: () => void }) {
+function SettingsPage({ data, onTaxRate, onExportJSON, onExportCSV, onImport }: { data: AppData; onTaxRate: (rate: number) => void; onExportJSON: () => void; onExportCSV: () => void; onImport: () => void }) {
   return (
     <div className="content">
       <div className="page-heading"><div><p>HỆ THỐNG</p><h1>Cài đặt & Sao lưu</h1></div></div>
       <section className="settings-grid">
-        <article className="panel settings-card"><div className="settings-icon"><Moon size={20} /></div><div className="settings-copy"><strong>Giao diện</strong><span>Chuyển đổi chế độ sáng hoặc tối</span></div><div className="theme-switch"><button className={data.settings.theme === 'light' ? 'active' : ''} onClick={() => onTheme('light')}><Sun size={15} />Sáng</button><button className={data.settings.theme === 'dark' ? 'active' : ''} onClick={() => onTheme('dark')}><Moon size={15} />Tối</button></div></article>
+        <article className="panel settings-card appearance-settings"><div className="settings-icon"><Sun size={20} /></div><div className="settings-copy"><strong>Giao diện</strong><span>Nền trắng, chữ đen đậm; mục đang chọn dùng màu xanh ngọc.</span></div></article>
         <article className="panel settings-card tax-settings"><div className="settings-icon tax-icon"><Percent size={20} /></div><div className="settings-copy"><strong>Thuế mặc định cho doanh thu</strong><span>Được gợi ý khi nhập khoản thu; có thể chỉnh riêng từng giao dịch.</span></div><label className="tax-rate-control"><input type="number" min="0" max="100" step="0.1" value={data.settings.defaultTaxRate ?? 0} onChange={(event) => onTaxRate(Math.max(0, Math.min(100, Number(event.target.value))))} /><span>%</span></label><p className="tax-disclaimer">Chỉ là ước tính theo tỷ lệ bạn nhập trên doanh thu gộp, không thay thế tư vấn hoặc tờ khai thuế.</p></article>
         <article className="panel settings-card wide"><div className="settings-icon"><Landmark size={20} /></div><div className="settings-copy"><strong>Lưu trữ dữ liệu</strong><span>Dữ liệu đồng bộ riêng theo tài khoản. Ảnh chứng từ lưu trong kho riêng; JSON/CSV không chứa tệp ảnh.</span></div><div className="backup-actions"><button onClick={onExportJSON}><Download size={16} />Xuất JSON</button><button onClick={onExportCSV}><Download size={16} />Xuất CSV</button><button onClick={onImport}><Upload size={16} />Nhập dữ liệu</button></div></article>
       </section>
